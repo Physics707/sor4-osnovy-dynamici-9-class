@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ru" x-data="quizApp()" x-init="init()">
+<head>
+  <meta charset="UTF-8" />
+  <title>СОР «Основы динамики» — 9 класс</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Alpine.js -->
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #020617;
+      --bg-card: #02091a;
+      --accent: #22d3ee;
+      --accent-soft: rgba(34, 211, 238, 0.35);
+      --accent-strong: rgba(56, 189, 248, 0.95);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --danger: #ef4444;
+      --shadow-neon: 0 0 12px rgba(34, 211, 238, 0.9),
+                     0 0 24px rgba(56, 189, 248, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #0ea5e9 0, #020617 40%, #000 90%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 900px;
+      background: radial-gradient(circle at top left, rgba(34,211,238,0.15), transparent 60%) ,
+                  radial-gradient(circle at bottom right, rgba(56,189,248,0.15), transparent 55%),
+                  var(--bg-card);
+      border-radius: 24px;
+      padding: 20px 16px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      backdrop-filter: blur(14px);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 24px;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .teacher {
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--accent-soft);
+      background: rgba(15, 23, 42, 0.95);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15,23,42,0.95);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-neon);
+      background: #020617;
+    }
+
+    .helper {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border-radius: 9999px;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: radial-gradient(circle at top, rgba(15,23,42,1), rgba(15,23,42,0.95));
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s;
+      min-width: 130px;
+    }
+
+    .btn-primary {
+      border-color: var(--accent-soft);
+      background: radial-gradient(circle at top, rgba(34,211,238,0.2), rgba(15,23,42,1));
+      color: #f9fafb;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: var(--shadow-neon);
+      transform: translateY(-1px);
+    }
+
+    .btn-neon-disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+      background: rgba(15,23,42,0.9);
+    }
+
+    .btn-neon-active {
+      box-shadow: var(--shadow-neon);
+      border-color: var(--accent-strong);
+      background: radial-gradient(circle at top, rgba(34,211,238,0.25), rgba(15,23,42,0.98));
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-style: dashed;
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .disclaimer-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--accent-soft);
+      background: rgba(15,23,42,0.9);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .disclaimer-title {
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+
+    .disclaimer-list {
+      padding-left: 18px;
+      margin: 4px 0 0;
+    }
+
+    .disclaimer-list li {
+      margin-bottom: 4px;
+    }
+
+    .disclaimer-warn {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--danger);
+    }
+
+    /* Quiz layout */
+
+    .quiz-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .quiz-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .quiz-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quiz-meta span {
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.3);
+    }
+
+    .timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 9999px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid var(--accent-soft);
+      font-size: 0.85rem;
+      color: var(--accent);
+      box-shadow: 0 0 8px rgba(34,211,238,0.6);
+    }
+
+    .timer-critical {
+      border-color: var(--danger);
+      color: #fecaca;
+      box-shadow: 0 0 10px rgba(239,68,68,0.7);
+    }
+
+    .question-card {
+      margin-top: 10px;
+      padding: 14px 14px;
+      border-radius: 20px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(148,163,184,0.4);
+      transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s, background 0.15s;
+    }
+
+    .question-card.neon-active {
+      border-color: var(--accent-strong);
+      box-shadow: var(--shadow-neon);
+      transform: translateY(-1px);
+      background: radial-gradient(circle at top left, rgba(34,211,238,0.12), rgba(15,23,42,1));
+    }
+
+    .question-title {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .question-index {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .options {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: rgba(15,23,42,0.96);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s, background 0.15s;
+    }
+
+    .option:hover {
+      border-color: var(--accent-soft);
+      background: rgba(15,23,42,0.98);
+    }
+
+    .option-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-text {
+      flex: 1;
+    }
+
+    .option-selected {
+      border-color: var(--accent-strong);
+      box-shadow: var(--shadow-neon);
+      background: radial-gradient(circle at top, rgba(34,211,238,0.18), rgba(15,23,42,1));
+      transform: translateY(-1px);
+    }
+
+    .option-selected .option-label {
+      border-color: var(--accent-strong);
+      background: var(--accent);
+      color: #020617;
+      box-shadow: 0 0 10px rgba(34,211,238,0.9);
+    }
+
+    .input-answer {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: rgba(15,23,42,0.96);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .input-answer:focus {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-neon);
+      background: #020617;
+    }
+
+    .input-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .progress-bar-wrap {
+      margin-top: 10px;
+      width: 100%;
+      height: 7px;
+      border-radius: 9999px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid rgba(148,163,184,0.5);
+      overflow: hidden;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(34,211,238,0.2), var(--accent));
+      box-shadow: 0 0 10px rgba(56,189,248,0.9);
+      transition: width 0.2s;
+    }
+
+    .quiz-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .quiz-footer {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .quiz-footer-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .error-text {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--danger);
+    }
+
+    .result-main {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid var(--accent-soft);
+      box-shadow: 0 0 18px rgba(34,211,238,0.6);
+    }
+
+    .result-title {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    @media (min-width: 520px) {
+      .result-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .result-label {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .result-value {
+      color: var(--text-main);
+    }
+
+    .result-footer {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .finish-reason {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--danger);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: rgba(15,23,42,0.96);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- START SCREEN -->
+    <section x-show="step === 'start'" x-transition>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Суммативная работа за четверть · 9 класс
+      </div>
+      <div class="card-header">
+        <div>
+          <div class="title">«Основы динамики»</div>
+          <div class="subtitle">СОР по физике (9 класс)</div>
+        </div>
+        <div class="teacher">Учитель физики: Кунгозин Даулет Багдашұлы</div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="fio">Фамилия Имя </label>
+          <input id="fio" type="text" x-model.trim="studentName" placeholder="" />
+        </div>
+        <div class="form-field">
+          <label for="class">Класс</label>
+          <select id="class" x-model="className">
+            <option value="">Выберите класс</option>
+            <option value="9Б">9Б</option>
+            <option value="9В">9В</option>
+            <option value="9Е">9Е</option>
+            <option value="9Ж">9Ж</option>
+            <option value="9З">9З</option>
+            <option value="9И">9И</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="variant">Вариант</label>
+          <select id="variant" x-model="variant">
+            <option value="1">Вариант 1</option>
+            <option value="2">Вариант 2</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="helper">
+        Нажимая «Далее», вы подтверждаете готовность пройти суммативную работу
+        в условиях ограниченного времени и с системой античитинга.
+      </p>
+
+      <div class="error-text" x-show="startError" x-text="startError"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary"
+                :class="canProceedStart ? 'btn-neon-active' : 'btn-neon-disabled'"
+                :disabled="!canProceedStart"
+                @click="goToDisclaimer">
+          Далее →
+        </button>
+      </div>
+    </section>
+
+    <!-- DISCLAIMER SCREEN -->
+    <section x-show="step === 'disclaimer'" x-transition>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Важная информация перед началом теста
+      </div>
+      <div class="card-header">
+        <div>
+          <div class="title">Дисклеймер и правила</div>
+          <div class="subtitle">Прочитайте внимательно перед началом СОР</div>
+        </div>
+      </div>
+
+      <div class="disclaimer-box">
+        <div class="disclaimer-title">Условия прохождения теста</div>
+        <ul class="disclaimer-list">
+          <li>На каждый вопрос выделяется <strong>2 минуты</strong>. Всего вопросов: <strong>14</strong>.</li>
+          <li><strong>10 вопросов</strong> — с выбором одного правильного ответа.</li>
+          <li><strong>4 вопроса</strong> — с числовым ответом <strong>без единиц измерения</strong>.</li>
+          <li>Кнопка «Далее» активируется только после выбора/ввода ответа.</li>
+          <li>Возврат к предыдущим вопросам <strong>невозможен</strong>.</li>
+        </ul>
+        <p class="disclaimer-warn">
+          ⚠ Система античитинга: при сворачивании вкладки, переключении на другое окно
+          или уходе с страницы тест <strong>автоматически завершается</strong> и засчитывается как
+          <strong>одна попытка</strong>.
+        </p>
+        <p class="helper">
+          Правильные и неправильные ответы во время теста и после него
+          <strong>не отображаются</strong>.
+        </p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" @click="backToStart">
+          ← Изменить данные
+        </button>
+        <button class="btn btn-primary btn-neon-active" @click="startQuiz">
+          Начать тест →
+        </button>
+      </div>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section x-show="step === 'quiz'" x-transition>
+      <div class="quiz-header">
+        <div class="quiz-meta">
+          <span>Ученик: <strong x-text="studentName || '—'"></strong></span>
+          <span>Класс: <strong x-text="className || '—'"></strong></span>
+          <span>Вариант: <strong x-text="variant"></strong></span>
+          <span>Вопрос: <strong x-text="(currentIndex + 1) + ' / ' + questions.length"></strong></span>
+        </div>
+        <div :class="['timer', timeLeft <= 20 ? 'timer-critical' : '']">
+          <span>⏱</span>
+          <span x-text="formattedTime"></span>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-inner"
+             :style="`width: ${( (currentIndex + 1) / questions.length ) * 100}%`"></div>
+      </div>
+
+      <div class="question-card" :class="questionAnswered ? 'neon-active' : ''">
+        <div class="question-index"
+             x-text="questions[currentIndex].type === 'mcq'
+                    ? 'Вопрос с выбором ответа'
+                    : 'Вопрос с числовым ответом'">
+        </div>
+        <div class="question-title" x-text="questions[currentIndex].text"></div>
+
+        <!-- MCQ OPTIONS -->
+        <template x-if="questions[currentIndex].type === 'mcq'">
+          <div class="options">
+            <template x-for="(opt, idx) in questions[currentIndex].options" :key="idx">
+              <div class="option"
+                   :class="selectedOptionIndex === idx ? 'option-selected' : ''"
+                   @click="selectOption(idx)">
+                <div class="option-label" x-text="String.fromCharCode(65 + idx)"></div>
+                <div class="option-text" x-text="opt"></div>
+              </div>
+            </template>
+          </div>
+        </template>
+
+        <!-- OPEN NUMERIC ANSWER -->
+        <template x-if="questions[currentIndex].type === 'open'">
+          <div>
+            <input type="text"
+                   class="input-answer"
+                   inputmode="decimal"
+                   placeholder="Введите только число, без единиц"
+                   x-model.trim="openAnswer"
+                   @input="onOpenAnswerInput" />
+            <div class="input-hint">
+              Ответ вводите без единиц измерения. Например: <strong>5</strong> или <strong>12,5</strong>.
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="quiz-footer">
+        <div class="quiz-footer-text">
+          Вопрос засчитывается даже при отсутствии ответа после истечения времени.
+          Переключение вкладок приведёт к автоматическому завершению теста.
+        </div>
+        <div class="btn-row" style="margin-top: 0;">
+          <button class="btn btn-primary"
+                  :class="canGoNext ? 'btn-neon-active' : 'btn-neon-disabled'"
+                  :disabled="!canGoNext"
+                  @click="nextQuestionManual">
+            <span x-text="isLastQuestion ? 'Завершить тест' : 'Далее →'"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section x-show="step === 'finished'" x-transition>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Тест завершён
+      </div>
+      <div class="card-header">
+        <div>
+          <div class="title">Результаты суммативной работы</div>
+          <div class="subtitle">«Основы динамики» — 9 класс</div>
+        </div>
+      </div>
+
+      <div class="result-main">
+        <div class="result-title">Итоговая информация</div>
+        <div class="result-grid">
+          <div>
+            <div class="result-label">ФИ учащегося</div>
+            <div class="result-value" x-text="studentName || '—'"></div>
+          </div>
+          <div>
+            <div class="result-label">Класс</div>
+            <div class="result-value" x-text="className || '—'"></div>
+          </div>
+          <div>
+            <div class="result-label">Вариант</div>
+            <div class="result-value" x-text="variant"></div>
+          </div>
+          <div>
+            <div class="result-label">Баллы</div>
+            <div class="result-value"
+                 x-text="score + ' / ' + questions.length"></div>
+          </div>
+          <div>
+            <div class="result-label">Попытка</div>
+            <div class="result-value">1</div>
+          </div>
+          <div>
+            <div class="result-label">Время прохождения</div>
+            <div class="result-value" x-text="totalTimeFormatted"></div>
+          </div>
+        </div>
+
+        <div class="finish-reason" x-show="finishReason">
+          Причина завершения: <span x-text="finishReasonLabel"></span>
+        </div>
+
+        <div class="result-footer">
+          <div class="pill">
+            <span class="pill-dot"></span>
+            Результаты автоматически отправлены в Google Таблицы (Sheets).
+          </div>
+          <p style="margin-top:8px;">
+            Правильные ответы не отображаются в соответствии с требованиями суммативной работы.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function quizApp() {
+      const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyqSvDAk3NhG9FARjbNzX4BOgeXyY0e591Yd3wl2TkUpzcRAgS2RT6EHVMEjxq-u1A/exec'; // сюда вставьте URL развернутого Apps Script
+
+      // Вариант 1 — 14 вопросов (10 тест + 4 числовых)
+      const VARIANT_1 = [
+        // 1–10: тест с выбором
+        {
+          type: 'mcq',
+          text: '1. Первый закон Ньютона формулируется как утверждение о том, что тело сохраняет состояние покоя или равномерного прямолинейного движения, если:',
+          options: [
+            'A) на него действует постоянная сила',
+            'B) на него не действуют силы или их равнодействующая равна нулю',
+            'C) на него действует сила тяжести',
+            'D) его скорость постоянна, а масса меняется'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '2. Масса тела характеризует:',
+          options: [
+            'A) количество вещества',
+            'B) меру инертности тела',
+            'C) длину пути, пройденного телом',
+            'D) скорость изменения скорости'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '3. Единицей измерения силы в системе СИ является:',
+          options: [
+            'A) килограмм',
+            'B) ньютон',
+            'C) джоуль',
+            'D) метр в секунду'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '4. Второй закон Ньютона записывается в виде:',
+          options: [
+            'A) F = m · a',
+            'B) p = m · v',
+            'C) A = F · s',
+            'D) ρ = m / V'
+          ],
+          correctIndex: 0
+        },
+        {
+          type: 'mcq',
+          text: '5. На тело действуют две силы: 5 Н и 7 Н в одном направлении. Чему равна равнодействующая этих сил?',
+          options: [
+            'A) 2 Н',
+            'B) 12 Н',
+            'C) 35 Н',
+            'D) 1,2 Н'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '6. Тело движется равномерно и прямолинейно. Чему равна равнодействующая всех сил, действующих на тело?',
+          options: [
+            'A) Fᵣ ≠ 0',
+            'B) Fᵣ = 0',
+            'C) Fᵣ = m · g',
+            'D) Fᵣ = m · a'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '7. Сила тяжести — это сила, с которой:',
+          options: [
+            'A) одно тело действует на другое при соприкосновении',
+            'B) Земля притягивает к себе все тела',
+            'C) тело действует на опору или подвес',
+            'D) тело сопротивляется изменению скорости'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '8. Какой вид силы трения возникает при начале движения тела по поверхности?',
+          options: [
+            'A) сила трения покоя',
+            'B) сила трения скольжения',
+            'C) сила трения качения',
+            'D) сила тяжести'
+          ],
+          correctIndex: 0
+        },
+        {
+          type: 'mcq',
+          text: '9. На тело массой 2 кг действует сила 6 Н. Чему равно ускорение тела?',
+          options: [
+            'A) 3 м/с²',
+            'B) 12 м/с²',
+            'C) 0,33 м/с²',
+            'D) 1 м/с²'
+          ],
+          correctIndex: 0
+        },
+        {
+          type: 'mcq',
+          text: '10. Вес тела — это:',
+          options: [
+            'A) сила, с которой Земля притягивает тело',
+            'B) сила, с которой тело действует на опору или подвес',
+            'C) масса тела',
+            'D) ускорение тела'
+          ],
+          correctIndex: 1
+        },
+        // 11–14: открытые числовые
+        {
+          type: 'open',
+          text: '11. На тело массой 2 кг действует сила 10 Н. Чему равно ускорение тела? Ответ в м/с², только число.',
+          correctAnswer: 5
+        },
+        {
+          type: 'open',
+          text: '12. К нити подвешен груз массой 4 кг. Чему равна сила натяжения нити? Примите g = 10 м/с². Ответ в ньютонах, только число.',
+          correctAnswer: 40
+        },
+        {
+          type: 'open',
+          text: '13. Две силы 8 Н и 6 Н действуют на тело по одной прямой в противоположных направлениях. Чему равна равнодействующая этих сил? Ответ в ньютонах, только число.',
+          correctAnswer: 2
+        },
+        {
+          type: 'open',
+          text: '14. На тело действует сила 15 Н, при этом тело получает ускорение 3 м/с². Чему равна масса тела? Ответ в килограммах, только число.',
+          correctAnswer: 5
+        }
+      ];
+
+      // Вариант 2 — 14 вопросов (10 тест + 4 числовых)
+      const VARIANT_2 = [
+        {
+          type: 'mcq',
+          text: '1. Инерцией называют свойство тела:',
+          options: [
+            'A) изменять скорость под действием силы тяжести',
+            'B) сохранять скорость и направление движения при отсутствии действия других тел',
+            'C) изменять форму при действии силы',
+            'D) притягиваться к Земле'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '2. Второй закон Ньютона показывает связь между:',
+          options: [
+            'A) ускорением и временем',
+            'B) силой, массой и ускорением',
+            'C) скоростью и путем',
+            'D) массой и плотностью'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '3. Если на тело не действуют силы или их равнодействующая равна нулю, то:',
+          options: [
+            'A) тело обязательно движется по окружности',
+            'B) тело находится в покое или движется равномерно и прямолинейно',
+            'C) тело ускоренно движется',
+            'D) скорость тела равна нулю'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '4. При действии на тело силы 12 Н оно получает ускорение 4 м/с². Чему равна масса тела?',
+          options: [
+            'A) 3 кг',
+            'B) 16 кг',
+            'C) 48 кг',
+            'D) 0,33 кг'
+          ],
+          correctIndex: 0
+        },
+        {
+          type: 'mcq',
+          text: '5. Сила трения скольжения зависит от:',
+          options: [
+            'A) площади соприкосновения поверхностей',
+            'B) характера поверхностей и силы нормального давления',
+            'C) скорости движения тела',
+            'D) только массы тела'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '6. Третий закон Ньютона утверждает, что силы взаимодействия двух тел:',
+          options: [
+            'A) равны по модулю и направлены в одну сторону',
+            'B) равны по модулю и противоположно направлены',
+            'C) всегда равны нулю',
+            'D) действуют только со стороны Земли'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '7. На тело действует сила 10 Н по направлению движения. Что произойдет со скоростью тела?',
+          options: [
+            'A) скорость не изменится',
+            'B) скорость будет уменьшаться',
+            'C) скорость будет увеличиваться',
+            'D) тело остановится'
+          ],
+          correctIndex: 2
+        },
+        {
+          type: 'mcq',
+          text: '8. Какая величина характеризует меру взаимодействия тел?',
+          options: [
+            'A) масса',
+            'B) сила',
+            'C) скорость',
+            'D) путь'
+          ],
+          correctIndex: 1
+        },
+        {
+          type: 'mcq',
+          text: '9. Тело массой 3 кг движется с ускорением 2 м/с². Чему равна сила, действующая на тело?',
+          options: [
+            'A) 6 Н',
+            'B) 1,5 Н',
+            'C) 5 Н',
+            'D) 0,67 Н'
+          ],
+          correctIndex: 0
+        },
+        {
+          type: 'mcq',
+          text: '10. Сила реакции опоры направлена:',
+          options: [
+            'A) вдоль поверхности опоры',
+            'B) вдоль силы тяжести',
+            'C) перпендикулярно поверхности опоры',
+            'D) по направлению скорости тела'
+          ],
+          correctIndex: 2
+        },
+        // открытые
+        {
+          type: 'open',
+          text: '11. На тело массой 5 кг действует горизонтальная сила 20 Н. Чему равно ускорение тела? Ответ в м/с², только число.',
+          correctAnswer: 4
+        },
+        {
+          type: 'open',
+          text: '12. Кронштейн удерживает груз массой 3 кг. Чему равен его вес? Примите g = 10 м/с². Ответ в ньютонах, только число.',
+          correctAnswer: 30
+        },
+        {
+          type: 'open',
+          text: '13. На тело действуют две силы: 9 Н и 4 Н в одном направлении. Чему равна равнодействующая? Ответ в ньютонах, только число.',
+          correctAnswer: 13
+        },
+        {
+          type: 'open',
+          text: '14. Тело массой m движется с ускорением 5 м/с² под действием силы 25 Н. Найдите массу тела. Ответ в килограммах, только число.',
+          correctAnswer: 5
+        }
+      ];
+
+      return {
+        // состояние
+        step: 'start',
+        studentName: '',
+        className: '',
+        variant: '1',
+
+        questions: [],
+        currentIndex: 0,
+        selectedOptionIndex: null,
+        openAnswer: '',
+        answers: [],
+        canGoNext: false,
+        intervalId: null,
+        timeLeft: 120,
+        totalStartTime: null,
+        totalEndTime: null,
+        finishReason: '',
+        score: 0,
+        antiCheatTriggered: false,
+        startError: '',
+
+        init() {
+          // слушатели античитинга (раз в сессию)
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+              this.handleAntiCheat();
+            }
+          });
+
+          window.addEventListener('blur', () => {
+            this.handleAntiCheat();
+          });
+        },
+
+        get canProceedStart() {
+          return this.studentName.trim().length > 1 && this.className !== '';
+        },
+
+        get formattedTime() {
+          const m = Math.floor(this.timeLeft / 60);
+          const s = this.timeLeft % 60;
+          const mm = m.toString().padStart(2, '0');
+          const ss = s.toString().padStart(2, '0');
+          return mm + ':' + ss;
+        },
+
+        get isLastQuestion() {
+          return this.currentIndex === this.questions.length - 1;
+        },
+
+        get questionAnswered() {
+          const q = this.questions[this.currentIndex];
+          if (!q) return false;
+          if (q.type === 'mcq') {
+            return this.selectedOptionIndex !== null;
+          } else {
+            return this.openAnswer.trim() !== '';
+          }
+        },
+
+        get totalTimeFormatted() {
+          if (!this.totalStartTime || !this.totalEndTime) return '—';
+          const diffMs = this.totalEndTime - this.totalStartTime;
+          const totalSeconds = Math.round(diffMs / 1000);
+          const m = Math.floor(totalSeconds / 60);
+          const s = totalSeconds % 60;
+          return m + ' мин ' + s + ' с';
+        },
+
+        get finishReasonLabel() {
+          if (this.finishReason === 'completed') return 'тест завершён по инициативе учащегося';
+          if (this.finishReason === 'timeout') return 'время на последний вопрос истекло';
+          if (this.finishReason === 'anticheat') return 'сработала система античитинга (сворачивание/переключение вкладки)';
+          return '';
+        },
+
+        goToDisclaimer() {
+          this.startError = '';
+          if (!this.canProceedStart) {
+            this.startError = 'Пожалуйста, заполните ФИ и выберите класс.';
+            return;
+          }
+          this.step = 'disclaimer';
+        },
+
+        backToStart() {
+          this.step = 'start';
+        },
+
+        startQuiz() {
+          // подготовка вопросов по варианту
+          this.questions = this.variant === '1' ? VARIANT_1 : VARIANT_2;
+          this.currentIndex = 0;
+          this.answers = new Array(this.questions.length).fill(null);
+          this.selectedOptionIndex = null;
+          this.openAnswer = '';
+          this.canGoNext = false;
+          this.score = 0;
+          this.finishReason = '';
+          this.antiCheatTriggered = false;
+          this.totalStartTime = new Date();
+          this.totalEndTime = null;
+
+          this.step = 'quiz';
+          this.resetTimer();
+          this.startTimer();
+        },
+
+        selectOption(idx) {
+          this.selectedOptionIndex = idx;
+          this.answers[this.currentIndex] = { type: 'mcq', value: idx };
+          this.canGoNext = true;
+        },
+
+        onOpenAnswerInput() {
+          if (this.openAnswer.trim() !== '') {
+            this.answers[this.currentIndex] = { type: 'open', value: this.openAnswer.trim() };
+            this.canGoNext = true;
+          } else {
+            this.answers[this.currentIndex] = null;
+            this.canGoNext = false;
+          }
+        },
+
+        nextQuestionManual() {
+          if (!this.canGoNext) return;
+          this.goNextQuestion('manual');
+        },
+
+        goNextQuestion(reason) {
+          // если последний вопрос — завершаем тест
+          if (this.isLastQuestion) {
+            this.finish('completed');
+            return;
+          }
+          // переход к следующему
+          this.currentIndex++;
+          this.selectedOptionIndex = null;
+          this.openAnswer = '';
+
+          const nextAnswer = this.answers[this.currentIndex];
+          if (nextAnswer && nextAnswer.type === 'mcq') {
+            this.selectedOptionIndex = nextAnswer.value;
+          } else if (nextAnswer && nextAnswer.type === 'open') {
+            this.openAnswer = nextAnswer.value;
+          }
+
+          this.canGoNext = !!nextAnswer;
+
+          this.resetTimer();
+          this.startTimer();
+        },
+
+        startTimer() {
+          this.clearTimer();
+          this.intervalId = setInterval(() => {
+            if (this.timeLeft > 0) {
+              this.timeLeft--;
+            } else {
+              // время на вопрос истекло
+              if (this.isLastQuestion) {
+                this.finish('timeout');
+              } else {
+                this.goNextQuestion('timeout');
+              }
+            }
+          }, 1000);
+        },
+
+        resetTimer() {
+          this.timeLeft = 120; // 2 минуты на вопрос
+        },
+
+        clearTimer() {
+          if (this.intervalId) {
+            clearInterval(this.intervalId);
+            this.intervalId = null;
+          }
+        },
+
+        handleAntiCheat() {
+          if (this.step === 'quiz' && !this.antiCheatTriggered) {
+            this.antiCheatTriggered = true;
+            this.finish('anticheat');
+          }
+        },
+
+        finish(reason) {
+          this.clearTimer();
+          this.finishReason = reason;
+          this.totalEndTime = new Date();
+          this.calculateScore();
+          this.step = 'finished';
+          this.sendResults();
+        },
+
+        calculateScore() {
+          let sc = 0;
+          this.questions.forEach((q, index) => {
+            const ans = this.answers[index];
+            if (!ans) return;
+            if (q.type === 'mcq') {
+              if (ans.value === q.correctIndex) sc++;
+            } else if (q.type === 'open') {
+              // сравнение числового значения, допускаем запятую
+              let valStr = (ans.value + '').replace(',', '.');
+              const num = Number(valStr);
+              if (!Number.isNaN(num) && Math.abs(num - q.correctAnswer) < 1e-6) {
+                sc++;
+              }
+            }
+          });
+          this.score = sc;
+        },
+
+        sendResults() {
+          if (!SCRIPT_URL || SCRIPT_URL.indexOf('http') !== 0) {
+            // URL ещё не вставлен, не отправляем
+            return;
+          }
+          const payload = {
+            timestamp: new Date().toISOString(),
+            fio: this.studentName,
+            className: this.className,
+            variant: this.variant,
+            score: this.score,
+            total: this.questions.length,
+            attempt: 1,
+            finishReason: this.finishReason
+          };
+
+          try {
+            fetch(SCRIPT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(payload)
+            }).catch(() => {});
+          } catch (e) {
+            // просто игнорируем ошибку отправки
+          }
+        }
+      };
+    }
+  </script>
+</body>
+</html>
